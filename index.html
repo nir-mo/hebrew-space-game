@@ -35,7 +35,12 @@
     background:linear-gradient(#ffd34d,#ff9f1a); color:#4a2800; font-weight:bold; cursor:pointer;
     box-shadow:0 6px 0 #b36b00; }
   .bigbtn:active { transform:translateY(4px); box-shadow:0 2px 0 #b36b00; }
-  .bigbtn.mini { font-size:clamp(18px,4vw,26px); padding:10px 28px; box-shadow:0 4px 0 #9c5e00; }
+  .albumbtn { display:flex; align-items:center; gap:10px; font-size:clamp(20px,4.5vw,28px); padding:12px 30px;
+    border:none; border-radius:60px; background:linear-gradient(135deg,#8e4ec6,#5b2a86); color:#fff;
+    font-weight:bold; cursor:pointer; box-shadow:0 5px 0 #3c1760; animation:albumGlow 2.5s infinite; }
+  .albumbtn:active { transform:translateY(3px); box-shadow:0 2px 0 #3c1760; }
+  .albumbtn .cnt { background:#ffd34d; color:#4a2800; border-radius:20px; padding:2px 12px; font-size:.8em; }
+  @keyframes albumGlow { 50% { box-shadow:0 5px 0 #3c1760, 0 0 26px rgba(186,120,255,.8); } }
 
   #gear { position:fixed; top:12px; inset-inline-start:12px; z-index:12; font-size:30px; background:none;
     border:none; cursor:pointer; opacity:.55; touch-action:none; -webkit-touch-callout:none; }
@@ -126,7 +131,7 @@
   <p class="sub">טסים בחלל, פוגשים חלליות עם אותיות —<br>
   זזים עם החיצים ⬅️ ➡️ ויורים עם אנטר ⏎<br>(אפשר גם לגעת בחללית)</p>
   <button class="bigbtn" id="startBtn">בואי נשחק!</button>
-  <button class="bigbtn mini" id="albumBtn">🏆 האוסף שלי</button>
+  <button class="albumbtn">🏆 האוסף שלי <span class="cnt"></span></button>
   <p class="note">להורים: כפתור ⚙️ פותח את ההגדרות (עם שאלת חשבון קטנה)</p>
 </div>
 
@@ -135,6 +140,7 @@
   <div class="huge" id="stickerWin"></div>
   <p class="sub">מדבקה חדשה לאוסף! 🏆</p>
   <button class="bigbtn" id="againBtn">עוד פעם!</button>
+  <button class="albumbtn">🏆 האוסף שלי <span class="cnt"></span></button>
 </div>
 
 <div id="album" hidden>
@@ -495,6 +501,7 @@ async function shoot() {
       goal = Math.min(10, goal + 1);
       localStorage.setItem('hebrewShipsGoal', goal);
       $('stickerWin').textContent = awardSticker();
+      updateAlbumBtns();
       $('win').hidden = false;
       say(['win', 'sticker'], 'כָּל הַכָּבוֹד! נִצַּחְתְּ! זָכִית בְּמַדְבֵּקָה חֲדָשָׁה!');
       for (let i = 0; i < 5; i++) {
@@ -590,7 +597,7 @@ $('closeSettingsBtn').onclick = closeSettings;
 
 $('startBtn').onclick = startGame;
 $('againBtn').onclick = startGame;
-$('albumBtn').onclick = () => {
+function openAlbum() {
   const g = $('albumGrid'); g.innerHTML = '';
   for (const s of STICKERS) {
     const d = document.createElement('div');
@@ -599,7 +606,12 @@ $('albumBtn').onclick = () => {
     g.appendChild(d);
   }
   $('album').hidden = false;
-};
+}
+function updateAlbumBtns() {
+  document.querySelectorAll('.albumbtn .cnt').forEach(c => c.textContent = `${stickers.length}/${STICKERS.length}`);
+}
+document.querySelectorAll('.albumbtn').forEach(b => b.onclick = openAlbum);
+updateAlbumBtns();
 $('closeAlbumBtn').onclick = () => $('album').hidden = true;
 $('hear').onclick = () => say(['p' + letterIdx(target[0])], `אֵיפֹה הָאוֹת ${target[1]}?`);
 
